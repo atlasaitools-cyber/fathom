@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#0e0c1e"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="FATHOM"/>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<title>FATHOM, descent into self, ascent in consciousness</title>
+<meta name="description" content="A space where the descent into self becomes the ascent in consciousness. You don't steer, you descend by being moved. Free. No install. Just breathe."/>
+<!-- Open Graph / share card (replace og-image.jpg with a 1200×630 still of the descent before launch) -->
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="FATHOM"/>
+<meta property="og:description" content="A space where the descent into self becomes the ascent in consciousness. Drag, and watch chaos become cosmos."/>
+<meta property="og:image" content="og-image.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="FATHOM"/>
+<meta name="twitter:description" content="Descent into self · ascent in consciousness. A living space you enter by breathing."/>
+<meta name="twitter:image" content="og-image.jpg"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23f4cf86' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f4cf86'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Spectral:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#f4cf86; --violet:#b89cff; --teal:#8fe6dd;
+  --ink:#0e0c1e; --ash:#dedbe9;
+  --glass:rgba(255,255,255,.07);
+  --edge:linear-gradient(135deg,rgba(244,207,134,.6),rgba(184,156,255,.35),rgba(143,230,221,.5));
+  --sat:env(safe-area-inset-top,0px); --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--ash);overflow-x:hidden;font-family:'Spectral',serif;font-weight:300;line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+/* WebGL fallback: a luminous gradient so it's never a black screen */
+body.nogl{background:radial-gradient(120% 90% at 50% 30%,#3a2f5e,#1a1530 55%,#0e0c1e);}
+.skip{position:absolute;left:-999px;top:0;z-index:30;background:#fff;color:#1a1530;padding:.7rem 1rem;border-radius:8px;}
+.skip:focus{left:1rem;top:1rem;}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:1;transition:opacity 1.5s ease;}
+body.diving #bg{opacity:0;}                       /* landing scales bg yields to the descent field */
+body.diving #sound{opacity:0;pointer-events:none;}   /* surface ↑ takes the corner during the descent */
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity 1.8s ease;}
+#motes{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity 1.8s ease;}
+body.diving #gl,body.diving #motes{opacity:1;}   /* the field belongs to the descent — fades in with it */
+#washTop{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(14,12,30,.6),rgba(14,12,30,.12) 28%,rgba(14,12,30,.12) 72%,rgba(14,12,30,.66));}
+/* ignition bloom — a soft swell of light as the descent takes over */
+#bloom{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(circle at 50% 46%,rgba(255,238,205,.7),rgba(184,156,255,.4) 34%,rgba(143,230,221,.18) 55%,transparent 72%);}
+body.diving #bloom{animation:bloomflash 1.7s cubic-bezier(.2,.7,.2,1) forwards;}
+@keyframes bloomflash{0%{opacity:0;transform:scale(.55)}16%{opacity:.6}100%{opacity:0;transform:scale(1.6)}}
+#cursor{position:fixed;width:520px;height:520px;border-radius:50%;z-index:1;pointer-events:none;transform:translate(-50%,-50%);
+  opacity:.5;mix-blend-mode:screen;transition:opacity .6s;background:radial-gradient(circle,rgba(244,207,134,.18),rgba(184,156,255,.08) 40%,transparent 70%);}
+#site{position:relative;z-index:2;transition:opacity 1.4s ease,filter 1.4s ease;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 calc(1.4rem + var(--sal)) 0 calc(1.4rem + var(--sal));}
+
+.brand{position:fixed;top:calc(1.3rem + var(--sat));left:calc(1.5rem + var(--sal));z-index:5;font-family:'Cormorant Garamond',serif;letter-spacing:.5em;text-indent:.5em;font-size:.8rem;color:#fff;opacity:.85;}
+#sound{position:fixed;top:calc(1.2rem + var(--sat));right:calc(1.5rem + var(--sar));z-index:5;font-family:'Cormorant Garamond',serif;letter-spacing:.26em;text-transform:uppercase;font-size:.66rem;color:#fff;opacity:.72;cursor:pointer;background:none;border:none;min-height:44px;min-width:44px;transition:.4s;}
+#sound:hover{opacity:1;color:var(--gold);}
+
+.hero{position:relative;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 1.4rem 4rem;
+  background:transparent;}                        /* the #bg scales shader shows through */
+.hero-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;}
+.portal{position:absolute;top:44%;left:50%;width:min(80vw,540px);height:min(80vw,540px);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  border:1px solid rgba(244,207,134,.26);box-shadow:0 0 90px rgba(184,156,255,.12),inset 0 0 100px rgba(244,207,134,.05);animation:portalBreath 11s ease-in-out infinite;}
+.portal-core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(244,207,134,.10),rgba(184,156,255,.045) 46%,transparent 70%);}
+@keyframes portalBreath{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.65}50%{transform:translate(-50%,-50%) scale(1.06);opacity:1}}
+.hero-eyebrow{font-size:.64rem;letter-spacing:.42em;text-transform:uppercase;color:var(--violet);opacity:.78;margin-bottom:1.6rem;text-shadow:0 1px 18px rgba(0,0,0,.6);}
+.hero-line{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(1.1rem,3.6vw,1.55rem);color:#efeaff;opacity:.92;max-width:30ch;margin:1.2rem auto 2.4rem;letter-spacing:.03em;line-height:1.5;text-shadow:0 2px 30px rgba(0,0,0,.6);}
+.hero-learn{margin-top:1.7rem;font-family:'Cormorant Garamond',serif;letter-spacing:.24em;text-transform:uppercase;font-size:.64rem;color:#fff;opacity:.6;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.22);padding-bottom:.18rem;transition:opacity .4s,color .4s,border-color .4s;}
+.hero-learn:hover{opacity:1;color:var(--gold);border-color:rgba(244,207,134,.5);}
+/* ── landing ambience: fractal scales + a periodic current, drifting dust, reactive glow ── */
+.hero-dust,.hero-glow{position:absolute;inset:0;z-index:0;pointer-events:none;}   /* scales are now the #bg shader */
+.hero-dust{mix-blend-mode:screen;opacity:.4;animation:dustDrift 22s ease-in-out infinite;will-change:transform;
+  background-image:
+    radial-gradient(1.6px 1.6px at 14% 24%,rgba(255,244,214,.9),transparent 60%),
+    radial-gradient(1.2px 1.2px at 32% 66%,rgba(244,207,134,.8),transparent 60%),
+    radial-gradient(1.5px 1.5px at 49% 36%,#fff,transparent 60%),
+    radial-gradient(1.1px 1.1px at 66% 58%,rgba(184,156,255,.85),transparent 60%),
+    radial-gradient(1.7px 1.7px at 78% 28%,rgba(255,244,214,.85),transparent 60%),
+    radial-gradient(1.2px 1.2px at 86% 70%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 22% 82%,rgba(244,207,134,.7),transparent 60%),
+    radial-gradient(1.3px 1.3px at 58% 14%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 40% 90%,rgba(184,156,255,.7),transparent 60%),
+    radial-gradient(1.4px 1.4px at 8% 54%,rgba(255,244,214,.8),transparent 60%),
+    radial-gradient(1.1px 1.1px at 72% 86%,#fff,transparent 60%),
+    radial-gradient(1.3px 1.3px at 92% 44%,rgba(244,207,134,.75),transparent 60%),
+    radial-gradient(1.2px 1.2px at 18% 8%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 52% 76%,rgba(255,244,214,.8),transparent 60%),
+    radial-gradient(1.4px 1.4px at 38% 48%,rgba(184,156,255,.7),transparent 60%),
+    radial-gradient(1px 1px at 6% 36%,#fff,transparent 60%);}
+.hero-dust::before{content:'';position:absolute;inset:0;mix-blend-mode:screen;opacity:.3;animation:dustDrift2 17s ease-in-out infinite;will-change:transform;
+  background-image:
+    radial-gradient(1px 1px at 26% 18%,#fff,transparent 60%),
+    radial-gradient(1.3px 1.3px at 44% 84%,rgba(244,207,134,.8),transparent 60%),
+    radial-gradient(1px 1px at 62% 30%,rgba(184,156,255,.8),transparent 60%),
+    radial-gradient(1.2px 1.2px at 80% 52%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 12% 70%,rgba(255,244,214,.85),transparent 60%),
+    radial-gradient(1.3px 1.3px at 70% 12%,#fff,transparent 60%),
+    radial-gradient(1px 1px at 34% 58%,rgba(244,207,134,.7),transparent 60%),
+    radial-gradient(1.2px 1.2px at 90% 80%,rgba(184,156,255,.75),transparent 60%),
+    radial-gradient(1px 1px at 50% 6%,#fff,transparent 60%),
+    radial-gradient(1.1px 1.1px at 4% 90%,rgba(255,244,214,.8),transparent 60%);}
+@keyframes dustDrift{0%,100%{transform:translate(-3px,7px)}50%{transform:translate(3px,-12px)}}
+@keyframes dustDrift2{0%,100%{transform:translate(4px,-6px)}50%{transform:translate(-5px,10px)}}
+.hero-glow{mix-blend-mode:screen;transition:background .25s ease-out;
+  background:radial-gradient(440px 440px at var(--mx,50%) var(--my,40%),rgba(184,156,255,.1),rgba(143,230,221,.04) 45%,transparent 70%);}
+/* landing bento chips (frosted glass) */
+.hero-bento{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:2.1rem;}
+.hero-bento span{font-family:'Cormorant Garamond',serif;letter-spacing:.24em;text-transform:uppercase;font-size:.6rem;color:#efeaff;opacity:.9;
+  padding:.55rem 1rem;border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.03));
+  backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);
+  border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 24px rgba(0,0,0,.18);}
+.eyebrow{font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);opacity:.9;margin-bottom:1.6rem;text-shadow:0 1px 18px rgba(0,0,0,.5);}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(2.8rem,11vw,6.4rem);letter-spacing:.34em;text-indent:.34em;color:#fff;line-height:1;margin-bottom:.4rem;text-shadow:0 0 60px rgba(244,207,134,.3),0 0 120px rgba(184,156,255,.18);}
+.hero .lead{font-size:clamp(1.05rem,3.2vw,1.4rem);font-weight:200;font-style:italic;max-width:30ch;color:#f3f0fa;opacity:.95;margin-bottom:2.8rem;text-shadow:0 2px 30px rgba(0,0,0,.6);}
+.cta-row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+.cta{font-family:'Cormorant Garamond',serif;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;font-size:.82rem;padding:1.05rem 2.4rem;border-radius:999px;cursor:pointer;transition:transform .5s,letter-spacing .5s,box-shadow .5s;color:#fff;min-height:48px;
+  background:var(--glass);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);}
+.cta.primary{color:#1a1530;background:linear-gradient(135deg,#f7dca0,#f4cf86);border:none;box-shadow:0 8px 40px rgba(244,207,134,.4);}
+.cta:hover{transform:translateY(-3px);letter-spacing:.4em;box-shadow:0 12px 50px rgba(244,207,134,.35);}
+.scrollcue{margin-top:3.4rem;font-size:.64rem;letter-spacing:.34em;text-transform:uppercase;opacity:.6;animation:bob 2.6s ease-in-out infinite;}
+.credit{font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;opacity:.6;margin-top:1.3rem;}
+.credit b{color:var(--gold);font-weight:400;}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(6px);opacity:.9}}
+
+.section{padding:3.5rem 0;}
+.sectitle{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(1.8rem,5vw,3rem);letter-spacing:.06em;color:#fff;text-align:center;margin-bottom:.6rem;text-shadow:0 2px 30px rgba(0,0,0,.5);}
+.sectitle .spec{background:linear-gradient(110deg,var(--gold),var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.secsub{text-align:center;max-width:48ch;margin:0 auto 2.6rem;opacity:.86;font-size:1rem;text-shadow:0 1px 20px rgba(0,0,0,.5);}
+
+/* the statement, the heart line */
+.statement{padding:6rem 1.4rem;text-align:center;}
+.statement p{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(1.7rem,5.5vw,3.4rem);line-height:1.35;color:#fff;max-width:20ch;margin-inline:auto;text-shadow:0 0 50px rgba(244,207,134,.35),0 0 120px rgba(184,156,255,.25);}
+.statement .down{color:var(--teal);} .statement .up{color:var(--gold);}
+
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:1.1rem;}
+.glass{position:relative;overflow:hidden;border-radius:30px;padding:1.8rem;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.025));
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 10px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s;}
+.glass::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:var(--edge);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7;}
+.glass .glaze{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,transparent 26%,rgba(255,255,255,.16) 45%,rgba(184,156,255,.12) 51%,rgba(143,230,221,.1) 57%,transparent 72%);transform:translateX(-30%);transition:transform 1.1s ease;mix-blend-mode:screen;opacity:.8;}
+.glass:hover{transform:translateY(-6px);box-shadow:0 20px 70px rgba(0,0,0,.4),0 0 50px rgba(184,156,255,.18),inset 0 1px 0 rgba(255,255,255,.35);}
+.glass:hover .glaze{transform:translateX(30%);}
+.glass h3{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.5rem;color:#fff;margin-bottom:.5rem;}
+.glass p{font-size:.96rem;opacity:.85;}
+.tag{font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);opacity:.9;margin-bottom:1rem;display:block;}
+.b-wide{grid-column:span 4;} .b-tall{grid-column:span 2;grid-row:span 2;} .b-2{grid-column:span 2;} .b-3{grid-column:span 3;}
+.tube{border-radius:46px;}
+#sweepCell{display:flex;flex-direction:column;justify-content:space-between;min-height:230px;}
+#sweepState{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:#fff;transition:.3s;}
+#sweep{-webkit-appearance:none;appearance:none;width:100%;height:28px;border-radius:6px;outline:none;margin-top:.6rem;background:transparent;cursor:pointer;}
+#sweep::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--violet),var(--teal),var(--gold));}
+#sweep::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 0 16px rgba(255,255,255,.85);transition:box-shadow .25s;}
+#sweep::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--violet),var(--teal),var(--gold));}
+#sweep::-moz-range-thumb{width:24px;height:24px;border:none;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 0 16px rgba(255,255,255,.85);}
+#sweep:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(255,255,255,.85);}
+#sweep:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(255,255,255,.85);}
+
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.phase{text-align:center;padding:1.6rem 1rem;}
+.phase .n{font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--gold);opacity:.9;}
+.phase h4{font-family:'Cormorant Garamond',serif;font-weight:400;color:#fff;font-size:1.15rem;margin:.4rem 0 .3rem;}
+.phase p{font-size:.84rem;opacity:.78;}
+
+.science{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;}
+.chip{font-size:.72rem;letter-spacing:.06em;padding:.55rem 1rem;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);opacity:.9;}
+.chip b{color:var(--gold);font-weight:400;}
+
+.closing{text-align:center;padding:5rem 1.4rem 3rem;}
+.closing h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(1.8rem,6vw,3.4rem);color:#fff;letter-spacing:.04em;margin-bottom:2rem;max-width:18ch;margin-inline:auto;text-shadow:0 0 50px rgba(244,207,134,.3);}
+.capture{max-width:440px;margin:2.4rem auto 0;}
+.capture .lab{font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:.9;margin-bottom:1rem;}
+.cform{display:flex;gap:.6rem;border-radius:999px;padding:.4rem .4rem .4rem 1.3rem;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);align-items:center;}
+.cform input{flex:1;background:none;border:none;outline:none;color:#fff;font-family:'Spectral',serif;font-size:1rem;min-height:44px;}
+.cform input::placeholder{color:rgba(255,255,255,.5);}
+.cform button{font-family:'Cormorant Garamond',serif;letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;padding:.7rem 1.3rem;border-radius:999px;border:none;cursor:pointer;color:#1a1530;background:linear-gradient(135deg,#f7dca0,#f4cf86);transition:.4s;min-height:44px;}
+.cform button:hover{box-shadow:0 0 24px rgba(244,207,134,.5);}
+.thanks{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:#fff;opacity:.95;text-align:center;padding:1rem;}
+footer{text-align:center;padding:2.5rem 1.4rem calc(3.5rem + env(safe-area-inset-bottom,0px));font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;opacity:.5;}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.8,.2,1);}
+.reveal.in{opacity:1;transform:none;}
+
+#descent{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 2s ease;}
+#descent.on{pointer-events:auto;opacity:1;}
+#breathword{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:'Cormorant Garamond',serif;font-weight:300;letter-spacing:.62em;text-indent:.62em;font-size:clamp(1rem,4vw,1.6rem);mix-blend-mode:screen;
+  background:linear-gradient(110deg,#fff,#f4cf86,#fff,#b89cff,#8fe6dd,#fff);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 30px rgba(244,207,134,.4)) drop-shadow(0 1px 10px rgba(8,6,20,.6));animation:textflow 14s ease-in-out infinite;}
+#rhythm{position:fixed;left:0;right:0;bottom:0;height:74px;width:100%;}
+#surface{position:fixed;top:calc(1.2rem + var(--sat));right:calc(1.5rem + var(--sar));font-family:'Cormorant Garamond',serif;letter-spacing:.3em;text-transform:uppercase;font-size:.7rem;color:#fff;opacity:.75;cursor:pointer;background:none;border:none;min-height:44px;}
+#dstatus{position:fixed;left:calc(1.4rem + var(--sal));bottom:84px;font-size:.66rem;letter-spacing:.1em;opacity:.65;max-width:60vw;line-height:1.7;}
+/* fingertip-pulse (PPG) opt-in control */
+#pulseWrap{position:fixed;left:50%;bottom:128px;transform:translateX(-50%);display:flex;align-items:center;gap:.7rem;z-index:4;}
+#pulseBtn{font-family:'Cormorant Garamond',serif;letter-spacing:.22em;text-transform:uppercase;font-size:.66rem;color:#fff;opacity:.82;background:var(--glass);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);border-radius:999px;padding:.6rem 1.2rem;min-height:44px;cursor:pointer;transition:opacity .3s,color .3s,border-color .3s;-webkit-tap-highlight-color:transparent;}
+#pulseBtn:hover{opacity:1;color:var(--gold);}
+#pulseBtn[aria-pressed="true"]{color:var(--gold);border-color:rgba(244,207,134,.5);box-shadow:0 0 22px rgba(244,207,134,.2);}
+#bpm{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--gold);letter-spacing:.1em;min-width:4ch;}
+
+@media(max-width:760px){
+  .glass{backdrop-filter:blur(8px) saturate(140%);-webkit-backdrop-filter:blur(8px) saturate(140%);}
+  .cta,#sound,#surface,#pulseBtn,.hero-learn,.cform button,.hero-bento span,.chip{backdrop-filter:blur(7px) saturate(140%);-webkit-backdrop-filter:blur(7px) saturate(140%);}   /* lighter blur on phones — backdrop-filter over the live scales is costly */
+  .bento{grid-template-columns:repeat(2,1fr);}
+  .b-wide,.b-tall,.b-3{grid-column:span 2;} .b-tall{grid-row:span 1;} .b-2{grid-column:span 1;}
+  .phases{grid-template-columns:repeat(2,1fr);}
+}
+/* attunement (voice ritual) */
+#attune{position:fixed;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.1rem;padding:2rem;opacity:0;transition:opacity 1.4s ease;}
+#attune.on{display:flex;opacity:1;}
+.attTitle{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(1.6rem,5vw,2.6rem);color:#fff;letter-spacing:.1em;text-shadow:0 0 40px rgba(244,207,134,.4);}
+.attInstr{font-style:italic;opacity:.85;margin-top:-.4rem;}
+#voiceRing{position:relative;width:min(52vw,230px);height:min(52vw,230px);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 0 50px rgba(244,207,134,.15),0 0 60px rgba(184,156,255,.12);cursor:pointer;margin:.6rem 0;}
+#voiceFill{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(244,207,134,.55),rgba(184,156,255,.15) 55%,transparent 72%);transform:scale(.2);opacity:.3;}
+#attLetter{position:relative;font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(3.2rem,15vw,6.5rem);color:#fff;text-shadow:0 0 50px rgba(244,207,134,.6);transition:transform .2s cubic-bezier(.2,.9,.2,1);}
+.attSay{font-style:italic;opacity:.88;}
+.dots{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;max-width:80vw;}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22);transition:.3s;}
+.dots i.on{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.2);}
+.attBtns{display:flex;flex-direction:column;gap:.9rem;align-items:center;margin-top:.4rem;}
+.attSkip{background:none;border:none;color:var(--ash);opacity:.55;font-family:'Spectral',serif;letter-spacing:.12em;cursor:pointer;text-decoration:underline;min-height:44px;}
+.attHint{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;opacity:.5;max-width:34ch;}
+@media(prefers-reduced-motion: reduce){#voiceFill{transition:none;}}
+/* animated, field-reactive text + liquid-glass sparkle (GPU-only: transform/opacity/filter) */
+:root{--lume:0;}
+.hero h1,.sectitle,.closing h2,.tag{
+  background:linear-gradient(110deg,#fff 0%,#f4cf86 22%,#fff 40%,#b89cff 58%,#8fe6dd 74%,#fff 92%);
+  background-size:280% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 calc(12px + var(--lume)*30px) rgba(244,207,134,calc(.26 + var(--lume)*.4)));
+  animation:textflow 17s ease-in-out infinite;}
+.statement p{filter:drop-shadow(0 0 calc(16px + var(--lume)*38px) rgba(244,207,134,calc(.28 + var(--lume)*.4)));}
+@keyframes textflow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* liquid glass: specular top, living sheen drift, hover wetness */
+.glass::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 42%);opacity:.7;}
+.glass .glaze{animation:sheen 11s ease-in-out infinite;}
+.glass:hover .glaze{opacity:1;}
+@keyframes sheen{0%{transform:translateX(-45%)}50%{transform:translateX(45%)}100%{transform:translateX(-45%)}}
+
+/* ── liquid glass · prism · mercury : every button + accents ── */
+.cta{position:relative;overflow:hidden;isolation:isolate;}
+.cta::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:overlay;will-change:transform;   /* liquid mercury sheen, sweeps behind the label */
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.4) 47%,rgba(184,156,255,.28) 51%,rgba(143,230,221,.2) 55%,transparent 68%);
+  transform:translateX(-130%);animation:mercury 8s ease-in-out infinite;}
+.cta::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;   /* flowing prismatic rim */
+  background:linear-gradient(115deg,#f4cf86,#b89cff,#8fe6dd,#ffd1ec,#f4cf86);background-size:300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:.4;animation:prismflow 11s linear infinite;}
+.cta.primary{color:#1a1530;border:none;background:linear-gradient(120deg,#f7dca0,#fff3d4,#f4cf86,#f3e3c0,#f7dca0);background-size:300% 100%;   /* flowing mercury fill (warmer/calmer) */
+  animation:mercuryfill 10s ease-in-out infinite;
+  box-shadow:0 8px 40px rgba(244,207,134,.4),0 0 calc(14px + var(--lume,0)*34px) rgba(244,207,134,calc(.24 + var(--lume,0)*.5));}
+@keyframes mercury{0%,22%{transform:translateX(-130%)}60%,100%{transform:translateX(130%)}}
+@keyframes prismflow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+@keyframes mercuryfill{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+/* control + chip buttons → liquid frosted-glass pills with a prism rim */
+#sound,#surface,#pulseBtn,.hero-learn,.cform button,.hero-bento span,.chip{isolation:isolate;border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.03));backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);}
+#pulseBtn,.hero-learn,.cform button,.hero-bento span,.chip{position:relative;}   /* these need a containing block; #sound/#surface stay fixed */
+#sound,#surface{padding:0 .9rem;} .hero-learn{padding:.5rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.14);}
+#sound::after,#surface::after,#pulseBtn::after,.hero-learn::after,.cform button::after,.hero-bento span::after,.chip::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(115deg,#f4cf86,#b89cff,#8fe6dd,#ffd1ec,#f4cf86);background-size:300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:.28;animation:prismflow 13s linear infinite;}
+/* more ideas: prismatic flowing edge on glass cards + a slow prism ring on the portal */
+.glass::after{background:linear-gradient(115deg,rgba(244,207,134,.7),rgba(184,156,255,.45),rgba(143,230,221,.6),rgba(255,209,236,.5),rgba(244,207,134,.7));background-size:300% 100%;animation:prismflow 14s linear infinite;}
+.portal::after{content:'';position:absolute;inset:-2px;border-radius:50%;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(244,207,134,.55),rgba(184,156,255,.4),rgba(143,230,221,.55),rgba(255,209,236,.4),rgba(244,207,134,.55));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:.32;animation:portalspin 50s linear infinite;}
+@keyframes portalspin{to{transform:rotate(360deg)}}
+
+/* interaction polish to Apple/Google standards: no tap flash, tactile press states */
+button,input,a,[role=button]{-webkit-tap-highlight-color:transparent;}
+.cta:active{transform:translateY(-1px) scale(.985);box-shadow:0 6px 26px rgba(244,207,134,.3);}
+#surface:active,#sound:active,.attSkip:active{opacity:1;transform:scale(.95);}
+#voiceRing:active{transform:scale(.97);}
+#surface,#sound,.attSkip,#voiceRing{transition:transform .25s,opacity .3s;}
+
+/* RESPECT REDUCED MOTION, accessibility + photosensitivity safety */
+@media(prefers-reduced-motion: reduce){
+  *{animation:none!important;scroll-behavior:auto!important;}
+  .reveal{opacity:1!important;transform:none!important;transition:none!important;}
+  .glass,.cta{transition:none!important;}
+  #cursor{display:none!important;}
+  #motes{display:none!important;}
+}
+</style>
+</head>
+<body>
+<a href="#what" class="skip">Skip to content</a>
+<noscript><div style="position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#0e0c1e;color:#dedbe9;text-align:center;padding:2rem;font-family:serif;font-style:italic;font-size:1.2rem">FATHOM is a living experience that needs JavaScript enabled. Turn it on, and descend.</div></noscript>
+<canvas id="bg" aria-hidden="true" role="presentation"></canvas>
+<canvas id="gl" aria-hidden="true" role="presentation"></canvas>
+<canvas id="motes" aria-hidden="true"></canvas>
+<div id="washTop" aria-hidden="true"></div>
+<div id="bloom" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"></div>
+<div class="brand">FATHOM</div>
+<button id="sound" aria-pressed="false">sound ◌</button>
+
+<main id="site">
+  <section class="hero">
+    <div class="hero-dust" aria-hidden="true"></div>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="portal" aria-hidden="true"><span class="portal-core"></span></div>
+    <div class="hero-inner">
+      <p class="hero-eyebrow reveal">a living space you enter by breathing</p>
+      <h1 class="reveal">FATHOM</h1>
+      <p class="hero-line reveal">you don't steer — you descend by being moved. your breath and your heartbeat are the only way down.</p>
+      <div class="cta-row reveal" style="justify-content:center">
+        <button class="cta primary" id="beginBtn">descend</button>
+      </div>
+      <a class="hero-learn reveal" href="#what">how it works</a>
+      <div class="hero-bento reveal"><span>breath</span><span>heartbeat</span><span>surrender</span></div>
+    </div>
+    <p class="credit reveal" style="position:relative;z-index:1">free · no install · sound by <b>Point5ive</b></p>
+    <p class="scrollcue reveal" style="position:relative;z-index:1">scroll ↓</p>
+  </section>
+
+  <section class="statement">
+    <p class="reveal">A space where the <span class="down">descent into self</span> becomes the <span class="up">ascent in consciousness</span>.</p>
+  </section>
+
+  <section class="section" id="what">
+    <div class="wrap">
+      <h2 class="sectitle reveal">a world that <span class="spec">organizes itself</span> around your calm</h2>
+      <p class="secsub reveal">Most things demand your attention. This one rewards your surrender. The deeper you let go, the further down you go, and the more beautiful it becomes.</p>
+      <div class="bento">
+        <div class="glass b-wide reveal"><div class="glaze"></div>
+          <span class="tag">entropy → syntropy</span>
+          <h3>chaos becomes cosmos</h3>
+          <p>As you settle, the field reorganizes itself — turbulent chaos resolving into a living fractal, then a wormhole-curved cosmos. You don't drag it there. You breathe it there.</p>
+        </div>
+        <div class="glass b-tall reveal"><div class="glaze"></div><span class="tag">your body is the controller</span><h3>No buttons. Only breath.</h3><p>Your phone's camera reads your pulse from a fingertip. Your breath lengthens, your heart-rhythm smooths, and you sink. Grip and distraction bring you back up. The only skill is letting go.</p></div>
+        <div class="glass b-2 reveal"><div class="glaze"></div><span class="tag">the geometry is real</span><h3>Drawn by your own mind</h3><p>The forms come from the same math your visual cortex uses in trance, first painted on cave walls 40,000 years ago.</p></div>
+        <div class="glass b-2 reveal"><div class="glaze"></div><span class="tag">no failure state</span><h3>You cannot fail</h3><p>There is no score. The surface is beautiful for everyone. Depth is the reward, never the gate.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><div class="bento">
+      <div class="glass b-3 reveal"><div class="glaze"></div><span class="tag">honest about the mystery</span><h3>Is it your mind, or contact?</h3><p>Every tradition meets something in the deep. We don't tell you what it is. The descent stays grounded in real science and leaves the biggest question exactly where it belongs, open, and yours to decide.</p></div>
+      <div class="glass b-3 reveal"><div class="glaze"></div><span class="tag">descend together</span><h3>You are not alone down there</h3><p>Synchronized dives at set times. Wordless presence, others moving through the deep with you, right now. No words required, because being there together is already real.</p></div>
+    </div></div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="sectitle reveal">the <span class="spec">descent</span></h2>
+      <p class="secsub reveal">Not levels to grind. A path that opens only as you go.</p>
+      <div class="phases">
+        <div class="glass tube phase reveal"><div class="glaze"></div><div class="n">i</div><h4>Cross the threshold</h4><p>A deliberate arrival. One breath. The deep opens beneath you.</p></div>
+        <div class="glass tube phase reveal"><div class="glaze"></div><div class="n">ii</div><h4>Follow the breath</h4><p>Slow, long exhales. Your rhythm begins to smooth into a wave.</p></div>
+        <div class="glass tube phase reveal"><div class="glaze"></div><div class="n">iii</div><h4>Sink</h4><p>Chaos becomes cosmos. The geometry deepens, recurses, turns to gold.</p></div>
+        <div class="glass tube phase reveal"><div class="glaze"></div><div class="n">iv</div><h4>Return</h4><p>A gentle ascent. You bring something back. No scores, no streaks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section"><div class="wrap" style="text-align:center">
+    <p class="secsub reveal" style="margin-bottom:1.6rem">Grounded in real work, and honest about where the science ends.</p>
+    <div class="science reveal">
+      <span class="chip"><b>form constants</b> · Bressloff &amp; Cowan</span>
+      <span class="chip"><b>the entropic brain</b> · Carhart-Harris</span>
+      <span class="chip"><b>awe &amp; the vagus</b> · Keltner</span>
+      <span class="chip"><b>heart-rate coherence</b> · measurable</span>
+      <span class="chip"><b>Orch-OR</b> · the open question</span>
+    </div>
+  </div></section>
+
+  <section class="closing">
+    <h2 class="reveal">The only way down is to be moved.</h2>
+    <div class="cta-row reveal" style="justify-content:center"><button class="cta primary" id="beginBtn2">descend</button></div>
+    <div class="capture reveal">
+      <p class="lab">be there when the deep opens</p>
+      <form class="cform" id="emailForm">
+        <label class="sr-only" for="emailInput">Your email</label>
+        <input id="emailInput" type="email" placeholder="your email" autocomplete="email" inputmode="email"/>
+        <button type="submit">stay close</button>
+      </form>
+      <p style="font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;opacity:.5;margin-top:.9rem">no spam · just word when the deep opens · leave anytime</p>
+    </div>
+  </section>
+  <footer>FATHOM · descent into self · ascent in consciousness</footer>
+</main>
+
+<audio id="track" playsinline></audio>
+<div id="attune" aria-hidden="true">
+  <p class="attTitle" id="attTitle">the space is asleep</p>
+  <p class="attInstr" id="attInstr">wake it with your voice</p>
+  <div id="voiceRing" role="button" tabindex="0" aria-label="chant, or tap for each chant"><div id="voiceFill"></div><div id="attLetter">A</div></div>
+  <p class="attSay" id="attSay">chant “aaah”, seven times</p>
+  <div class="dots" id="dots"></div>
+  <div class="attBtns">
+    <button id="attDone" class="cta primary" style="display:none">descend ↓</button>
+    <button id="attSkip" class="attSkip">skip, take me down</button>
+  </div>
+  <p class="attHint" id="attHint">headphones recommended · or tap the circle for each chant</p>
+</div>
+<div id="descent" aria-hidden="true">
+  <div id="breathword" role="status" aria-live="polite"></div>
+  <canvas id="rhythm" aria-hidden="true"></canvas>
+  <p id="dstatus" aria-live="polite"></p>
+  <div id="pulseWrap"><button id="pulseBtn" aria-pressed="false">◌ feel your pulse</button><span id="bpm" aria-live="polite"></span></div>
+  <button id="surface">surface ↑</button>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
