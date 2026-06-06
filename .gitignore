@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+*.log
+# BMAD dev tooling (kept local, not part of the deployable app)
+_bmad/
+_bmad-output/
+.claude/
